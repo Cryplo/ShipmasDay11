@@ -1,5 +1,13 @@
 import random
 import time
+import typer
+from rich.console import Console
+from rich.panel import Panel
+from rich.text import Text
+from rich.table import Table
+
+app = typer.Typer()
+console = Console()
 
 def get_word_list():
     """Returns a list of common English words for the typing test."""
@@ -46,10 +54,7 @@ def calculate_accuracy(original_words, typed_words):
 
 def display_instructions():
     """Displays instructions for the typing test."""
-    print("\n" + "="*60)
-    print("MONKEY CLI")
-    print("="*60)
-    print(r"""
+    monkey_art = r"""
               __
          w  c(..)o   (
           \__(-)    __)
@@ -58,21 +63,32 @@ def display_instructions():
             w /|
              | \
             m  m
-    """)
-    print("\nInstructions:")
-    print("- You will be shown 25 words on a single line")
-    print("- Type them as quickly and accurately as possible")
-    print("- Press Enter when you're done typing")
-    print("\n" + "="*60 + "\n")
+    """
 
+    console.print()
+    console.print(Panel.fit(
+        "[bold yellow]MONKEY CLI[/bold yellow]\n" + monkey_art,
+        border_style="yellow"
+    ))
+
+    instructions = Text()
+    instructions.append("\nInstructions:\n", style="bold cyan")
+    instructions.append("• You will be shown 25 words on a single line\n", style="white")
+    instructions.append("• Type them as quickly and accurately as possible\n", style="white")
+    instructions.append("• Press Enter when you're done typing\n", style="white")
+
+    console.print(instructions)
+
+@app.command()
 def main():
     """Main function to run the typing test."""
     # Display instructions
     display_instructions()
 
     # Wait for user to be ready
-    input("Press Enter when you're ready to start...")
-    print()
+    console.print()
+    typer.prompt("Press Enter when you're ready to start", default="", show_default=False)
+    console.print()
 
     # Generate test words
     word_list = get_word_list()
@@ -80,13 +96,12 @@ def main():
     test_string = " ".join(test_words)
 
     # Display the words to type
-    print("Type these words:\n")
-    print(test_string)
-    print("\n" + "-"*60 + "\n")
+    console.print(Panel(test_string, title="[bold cyan]Type these words[/bold cyan]", border_style="cyan"))
+    console.print()
 
     # Start timer and get user input
     start_time = time.time()
-    user_input = input("Start typing: ")
+    user_input = typer.prompt("Start typing", default="", show_default=False)
     end_time = time.time()
 
     # Calculate time taken
@@ -94,8 +109,8 @@ def main():
 
     # Handle empty input
     if not user_input.strip():
-        print("\nNo input detected. Please try again.")
-        return
+        console.print("\n[bold red]No input detected. Please try again.[/bold red]\n")
+        raise typer.Exit()
 
     # Parse user input into words
     typed_words = user_input.strip().split()
@@ -106,15 +121,37 @@ def main():
     actual_wpm = raw_wpm * (accuracy / 100)
 
     # Display results
-    print("\n" + "="*60)
-    print("RESULTS")
-    print("="*60)
-    print(f"Time taken: {time_taken:.2f} seconds")
-    print(f"Words typed: {len(typed_words)}")
-    print(f"Raw WPM: {raw_wpm:.2f}")
-    print(f"Accuracy: {accuracy:.2f}%")
-    print(f"Actual WPM: {actual_wpm:.2f}")
-    print("="*60 + "\n")
+    console.print()
+
+    # Create results table
+    table = Table(title="[bold yellow]RESULTS[/bold yellow]", show_header=False, border_style="yellow")
+    table.add_column("Metric", style="cyan bold")
+    table.add_column("Value", style="white")
+
+    table.add_row("Time taken", f"{time_taken:.2f} seconds")
+    table.add_row("Words typed", str(len(typed_words)))
+    table.add_row("Raw WPM", f"{raw_wpm:.2f}")
+
+    # Color code accuracy
+    if accuracy >= 90:
+        accuracy_style = "bold green"
+    elif accuracy >= 70:
+        accuracy_style = "bold yellow"
+    else:
+        accuracy_style = "bold red"
+    table.add_row("Accuracy", f"[{accuracy_style}]{accuracy:.2f}%[/{accuracy_style}]")
+
+    # Color code actual WPM
+    if actual_wpm >= 60:
+        wpm_style = "bold green"
+    elif actual_wpm >= 40:
+        wpm_style = "bold yellow"
+    else:
+        wpm_style = "bold white"
+    table.add_row("Actual WPM", f"[{wpm_style}]{actual_wpm:.2f}[/{wpm_style}]")
+
+    console.print(table)
+    console.print()
 
 if __name__ == "__main__":
-    main()
+    app()
