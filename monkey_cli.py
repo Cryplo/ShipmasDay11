@@ -47,8 +47,18 @@ def calculate_accuracy(original_words, typed_words):
 def display_instructions():
     """Displays instructions for the typing test."""
     print("\n" + "="*60)
-    print("TYPING TEST")
+    print("MONKEY CLI")
     print("="*60)
+    print(r"""
+              __
+         w  c(..)o   (
+          \__(-)    __)
+              /\   (
+             /(_)___)
+            w /|
+             | \
+            m  m
+    """)
     print("\nInstructions:")
     print("- You will be shown 25 words on a single line")
     print("- Type them as quickly and accurately as possible")
@@ -59,6 +69,10 @@ def main():
     """Main function to run the typing test."""
     # Display instructions
     display_instructions()
+
+    # Wait for user to be ready
+    input("Press Enter when you're ready to start...")
+    print()
 
     # Generate test words
     word_list = get_word_list()
@@ -87,8 +101,9 @@ def main():
     typed_words = user_input.strip().split()
 
     # Calculate metrics
-    wpm = calculate_wpm(time_taken, len(typed_words))
+    raw_wpm = calculate_wpm(time_taken, len(typed_words))
     accuracy = calculate_accuracy(test_words, typed_words)
+    actual_wpm = raw_wpm * (accuracy / 100)
 
     # Display results
     print("\n" + "="*60)
@@ -96,8 +111,9 @@ def main():
     print("="*60)
     print(f"Time taken: {time_taken:.2f} seconds")
     print(f"Words typed: {len(typed_words)}")
-    print(f"Words per minute (WPM): {wpm:.2f}")
+    print(f"Raw WPM: {raw_wpm:.2f}")
     print(f"Accuracy: {accuracy:.2f}%")
+    print(f"Actual WPM: {actual_wpm:.2f}")
     print("="*60 + "\n")
 
 if __name__ == "__main__":
